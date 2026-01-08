@@ -132,6 +132,27 @@ export const renderOutputsProgressivelyPlugin: JupyterFrontEndPlugin<void> = {
       const { action, payload }: IExecutionMessage = JSON.parse(msg.data);
       switch (action) {
         case 'execution_result': {
+          const { cell_index, total_cell, output_cell } = payload;
+
+          // Check for errors in the cell outputs
+          const hasError = output_cell?.outputs?.some(
+            (output: any) =>
+              output.output_type === 'error' ||
+              (output.output_type === 'stream' && output.name === 'stderr')
+          );
+
+          if (hasError) {
+            // Call the error handler to display error message
+            if (typeof (window as any).voila_show_error === 'function') {
+              (window as any).voila_show_error(cell_index + 1);
+            }
+          } else {
+            // Update progress indicator
+            if (typeof (window as any).update_loading_text === 'function') {
+              (window as any).update_loading_text(cell_index + 1, total_cell);
+            }
+          }
+
           const result = handleExecutionResult({
             payload,
             rendermime,
@@ -142,7 +163,7 @@ export const renderOutputsProgressivelyPlugin: JupyterFrontEndPlugin<void> = {
               receivedWidgetModel[key] = val;
             });
           }
-          const { cell_index, total_cell } = payload;
+
           if (cell_index + 1 === total_cell) {
             // Executed all cells
             ws.close();
@@ -152,6 +173,11 @@ export const renderOutputsProgressivelyPlugin: JupyterFrontEndPlugin<void> = {
         }
         case 'execution_error': {
           console.error(`Execution error: ${payload.error}`);
+          // Call the error handler to display error message
+          const cellIndex = (payload as any).cell_index ?? 0;
+          if (typeof (window as any).voila_show_error === 'function') {
+            (window as any).voila_show_error(cellIndex + 1);
+          }
           break;
         }
         default:

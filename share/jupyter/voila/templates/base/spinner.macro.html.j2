@@ -1,5 +1,5 @@
 {% macro css() %}
-  <!-- voila spinner -->
+  <!-- voila spinner with progress indicator -->
   <style>
     #loading {
         display: flex;
@@ -13,6 +13,72 @@
         position: relative;
     }
 
+    .progress-ring-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin-bottom: 20px;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring__background {
+      fill: none;
+      stroke: rgba(38, 131, 128, 0.2);
+      stroke-width: 8;
+    }
+
+    .progress-ring__progress {
+      fill: none;
+      stroke: #268380;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .progress-percentage {
+      position: absolute;
+      top: 50%;
+      left: calc(50% + 2px);
+      transform: translate(-50%, -50%);
+      font-size: 16px;
+      font-weight: bold;
+      color: #268380;
+    }
+
+    .progress-percentage.loading-text {
+      font-size: 14px;
+    }
+
+    .progress-ring-container.error .progress-ring__progress {
+      stroke: #dc3545;
+    }
+
+    .progress-ring-container.error .progress-percentage {
+      color: #dc3545;
+      font-size: 12px;
+    }
+
+    .error-message {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 10px;
+      text-align: center;
+      max-width: 400px;
+    }
+
+    /* Hide Jupyter-specific loading/widget messages */
+    .jupyter-widgets-disconnected,
+    .jupyter-widget-loading,
+    [data-jp-suppress-context-menu] .jp-OutputArea-prompt,
+    .jp-OutputPrompt,
+    .jp-InputPrompt {
+      display: none !important;
+    }
+
+    /* Legacy spinner styles kept for backwards compatibility */
     .spinner {
       animation: rotation 2s infinite linear;
       transform-origin: 50% 50%;
@@ -96,9 +162,16 @@
 
 {% macro html() %}
   <div id="loading" style="display: flex;">
-    <div class="spinner-container">
-      <svg class="spinner" data-name="c1" version="1.1" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><metadata><rdf:RDF><cc:Work rdf:about=""><dc:format>image/svg+xml</dc:format><dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/><dc:title>voila</dc:title></cc:Work></rdf:RDF></metadata><title>spin</title><path class="voila-spinner-color1" d="m250 405c-85.47 0-155-69.53-155-155s69.53-155 155-155 155 69.53 155 155-69.53 155-155 155zm0-275.5a120.5 120.5 0 1 0 120.5 120.5 120.6 120.6 0 0 0-120.5-120.5z"/><path class="voila-spinner-color2" d="m250 405c-85.47 0-155-69.53-155-155a17.26 17.26 0 1 1 34.51 0 120.6 120.6 0 0 0 120.5 120.5 17.26 17.26 0 1 1 0 34.51z"/></svg>
+    <div class="progress-ring-container" id="progress-container">
+      <svg class="progress-ring" width="120" height="120">
+        <circle class="progress-ring__background" cx="60" cy="60" r="52"/>
+        <circle class="progress-ring__progress" id="progress-circle" cx="60" cy="60" r="52"
+                stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <span class="progress-percentage loading-text" id="progress-percentage">Loading</span>
     </div>
-    <h2 id="loading_text">Running {{nb_title}}...</h2>
+    <div class="error-message" id="error-message" style="display: none;"></div>
+    <!-- Hidden but kept for backwards compatibility -->
+    <h2 id="loading_text" style="display: none;"></h2>
   </div>
 {% endmacro %}
