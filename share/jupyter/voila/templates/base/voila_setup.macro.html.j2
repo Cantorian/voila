@@ -27,6 +27,62 @@
     if(el){
       el.innerHTML = innterText;
     }
+
+    // Calculate and update percentage progress indicator
+    const percentage = cell_count > 0 ? Math.round((cell_index / cell_count) * 100) : 0;
+    const progressCircle = document.getElementById("progress-circle");
+    const progressText = document.getElementById("progress-percentage");
+    if (progressCircle && progressText) {
+      // Remove loading-text class when execution starts (switch from "Loading" to percentage)
+      progressText.classList.remove('loading-text');
+
+      const circumference = 2 * Math.PI * 52; // r=52, circumference = 326.73
+      const offset = circumference - (percentage / 100) * circumference;
+      progressCircle.style.strokeDashoffset = offset;
+      progressText.textContent = percentage + '%';
+    }
+  }
+
+  // Error handler for cell execution failures
+  window.voila_show_error = function(cell_index) {
+    const container = document.getElementById("progress-container");
+    const progressText = document.getElementById("progress-percentage");
+    const errorMessage = document.getElementById("error-message");
+
+    if (container) {
+      container.classList.add('error');
+    }
+    if (progressText) {
+      progressText.classList.remove('loading-text');
+      progressText.textContent = 'Error';
+    }
+    if (errorMessage) {
+      errorMessage.style.display = 'block';
+      errorMessage.textContent = `Error: There was an error when executing cell ${cell_index}. Please contact Chassi support.`;
+    }
+  }
+
+  // Reset loading state (for refresh/reopen)
+  window.voila_reset_loading = function() {
+    const container = document.getElementById("progress-container");
+    const progressCircle = document.getElementById("progress-circle");
+    const progressText = document.getElementById("progress-percentage");
+    const errorMessage = document.getElementById("error-message");
+
+    if (container) {
+      container.classList.remove('error');
+    }
+    if (progressCircle) {
+      progressCircle.style.strokeDashoffset = 326.73; // Reset to 0%
+    }
+    if (progressText) {
+      progressText.classList.add('loading-text');
+      progressText.textContent = 'Loading';
+    }
+    if (errorMessage) {
+      errorMessage.style.display = 'none';
+      errorMessage.textContent = '';
+    }
   }
   window.display_cells = function() {
     // TODO Apply the same logic to Voici

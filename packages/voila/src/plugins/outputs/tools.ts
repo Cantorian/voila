@@ -24,6 +24,7 @@ export interface IExecutionErrorMessage {
   action: 'execution_error';
   payload: {
     error: string;
+    cell_index?: number;
   };
 }
 
